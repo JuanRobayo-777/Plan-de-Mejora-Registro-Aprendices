@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Iniciar sesión - ADSO</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center vh-100">
+  <div class="card p-4 shadow mx-auto" style="width: 360px;">
+    <h4 class="mb-3 text-center">Iniciar sesión</h4>
+    <div id="msg" class="alert alert-danger d-none"></div>
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label">Correo o usuario</label>
+        <input type="text" id="usuario" class="form-control" value="admin@sena.edu.co" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <input type="password" id="password" class="form-control" value="123456" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.classList.add('d-none');
+
+      const body = new URLSearchParams({
+        usuario: document.getElementById('usuario').value.trim(),
+        password: document.getElementById('password').value
+      });
+
+      try {
+        const res = await fetch('../login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          window.location.href = 'index.html';
+        } else {
+          msg.textContent = data.mensaje || 'Credenciales inválidas';
+          msg.classList.remove('d-none');
+        }
+      } catch (err) {
+        msg.textContent = 'No se pudo conectar con login.php';
+        msg.classList.remove('d-none');
+      }
+    });
+  </script>
+</body>
+</html>
